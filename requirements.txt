@@ -1,0 +1,9 @@
+# PyTorch somente CPU (bem menor que a versão com CUDA, essencial no Streamlit Cloud)
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch
+torchaudio
+
+streamlit>=1.40
+coqui-tts
+librosa
+soundfile
