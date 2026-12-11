@@ -1,7 +1,8 @@
 # PyTorch somente CPU (bem menor que a versão com CUDA, essencial no Streamlit Cloud)
 --extra-index-url https://download.pytorch.org/whl/cpu
-torch
-torchaudio
+# < 2.9: a partir da 2.9 o torchaudio exige torchcodec para ler/gravar áudio
+torch>=2.1,<2.9
+torchaudio>=2.1,<2.9
 
 streamlit>=1.40
 coqui-tts
