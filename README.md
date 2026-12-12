@@ -4,6 +4,10 @@ Aplicação web em [Streamlit](https://streamlit.io) que clona uma voz a partir 
 
 Projeto da disciplina FIC - Introdução ao Aprendizado de Máquina (IFCE).
 
+**Acesse o app:** https://clonagem-de-voz-q5vbdgkhwnqygoegh4o64u.streamlit.app
+
+[![Abrir no Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://clonagem-de-voz-q5vbdgkhwnqygoegh4o64u.streamlit.app)
+
 ## Como funciona
 
 1. O usuário envia um arquivo de áudio (WAV, MP3, OGG, FLAC ou M4A) ou grava a voz pelo microfone.
