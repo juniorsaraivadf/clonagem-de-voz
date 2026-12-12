@@ -1,0 +1,30 @@
+# Envia cada push da branch main para o Space do Hugging Face.
+# Requer no GitHub (Settings > Secrets and variables > Actions):
+#   - secret   HF_TOKEN: token do Hugging Face com permissão de escrita
+#   - variable HF_SPACE: <usuario-hf>/<nome-do-space>
+name: Sincronizar com Hugging Face Space
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Enviar para o Space
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HF_SPACE: ${{ vars.HF_SPACE }}
+        run: |
+          if [ -z "$HF_TOKEN" ] || [ -z "$HF_SPACE" ]; then
+            echo "::error::Configure o secret HF_TOKEN e a variável HF_SPACE no repositório."
+            exit 1
+          fi
+          HF_USER="${HF_SPACE%%/*}"
+          git push --force "https://${HF_USER}:${HF_TOKEN}@huggingface.co/spaces/${HF_SPACE}" HEAD:main
