@@ -6,6 +6,7 @@ português; o modelo XTTS-v2 sintetiza o texto imitando a voz de referência.
 
 import os
 import tempfile
+import traceback
 from pathlib import Path
 
 # Aceita a licença do modelo (Coqui Public Model License, uso não comercial)
@@ -68,25 +69,23 @@ def synthesize(text: str, reference: Path, workdir: Path) -> bytes:
 st.title(":material/record_voice_over: Clonagem de Voz")
 st.caption("Envie uma amostra de voz, digite um texto em português e ouça-o lido com a voz clonada (modelo XTTS-v2).")
 
+# Os dois widgets são sempre renderizados (em abas) para que a estrutura da
+# página não mude entre execuções.
 with st.container(border=True):
     st.subheader("1. Voz de referência")
-    source = st.segmented_control(
-        "Origem da amostra",
-        options=["Enviar arquivo", "Gravar no microfone"],
-        default="Enviar arquivo",
-        label_visibility="collapsed",
-    )
-
-    if source == "Gravar no microfone":
-        voice_file = st.audio_input("Grave de 6 a 30 segundos de fala natural")
-    else:
-        voice_file = st.file_uploader(
+    tab_upload, tab_mic = st.tabs([":material/upload_file: Enviar arquivo", ":material/mic: Gravar no microfone"])
+    with tab_upload:
+        uploaded = st.file_uploader(
             "Arquivo de áudio (6 a 30 segundos de fala, sem música de fundo)",
             type=["wav", "mp3", "ogg", "flac", "m4a"],
         )
+    with tab_mic:
+        recorded = st.audio_input("Grave de 6 a 30 segundos de fala natural")
 
-    if voice_file is not None:
-        st.audio(voice_file)
+    # Se houver as duas, a gravação mais recente do microfone tem prioridade.
+    voice_file = recorded if recorded is not None else uploaded
+    origem = "gravação do microfone" if recorded is not None else "arquivo enviado" if uploaded else "nenhuma"
+    st.caption(f"Amostra em uso: **{origem}**")
 
 with st.container(border=True):
     st.subheader("2. Texto")
@@ -100,25 +99,35 @@ with st.container(border=True):
 
 consent = st.checkbox("Confirmo que a voz é minha ou que tenho autorização da pessoa para cloná-la.")
 
-ready = voice_file is not None and text.strip() and consent
-if st.button("Gerar áudio", type="primary", icon=":material/graphic_eq:", disabled=not ready):
-    suffix = Path(getattr(voice_file, "name", "") or "audio.wav").suffix or ".wav"
-    with tempfile.TemporaryDirectory() as tmp:
-        workdir = Path(tmp)
-        try:
-            reference = prepare_reference(voice_file.getvalue(), suffix, workdir)
-            with st.spinner("Sintetizando... em CPU isso pode levar de 30 segundos a alguns minutos."):
-                st.session_state.result = synthesize(text.strip(), reference, workdir)
-        except ValueError as err:
-            st.error(str(err), icon=":material/error:")
-        except Exception as err:  # noqa: BLE001 - mostra qualquer falha ao usuário
-            st.error(f"Não foi possível gerar o áudio: {err}", icon=":material/error:")
-            with st.expander("Detalhes técnicos (traceback completo)"):
-                st.exception(err)
+ready = bool(voice_file is not None and text.strip() and consent)
+clicked = st.button("Gerar áudio", type="primary", icon=":material/graphic_eq:", disabled=not ready)
 
-if "result" in st.session_state:
-    with st.container(border=True):
-        st.subheader("3. Resultado")
+# A seção de resultado existe sempre; só o conteúdo dentro dela muda.
+with st.container(border=True):
+    st.subheader("3. Resultado")
+
+    if clicked:
+        st.session_state.pop("result", None)
+        st.session_state.pop("error", None)
+        suffix = Path(getattr(voice_file, "name", "") or "audio.wav").suffix or ".wav"
+        with tempfile.TemporaryDirectory() as tmp:
+            workdir = Path(tmp)
+            try:
+                with st.spinner("Sintetizando... em CPU isso pode levar de 30 segundos a alguns minutos."):
+                    reference = prepare_reference(voice_file.getvalue(), suffix, workdir)
+                    st.session_state.result = synthesize(text.strip(), reference, workdir)
+            except ValueError as err:
+                st.session_state.error = (str(err), None)
+            except Exception as err:  # noqa: BLE001 - mostra qualquer falha ao usuário
+                st.session_state.error = (f"Não foi possível gerar o áudio: {err}", traceback.format_exc())
+
+    if "error" in st.session_state:
+        message, details = st.session_state.error
+        st.error(message, icon=":material/error:")
+        if details:
+            with st.expander("Detalhes técnicos (traceback completo)"):
+                st.code(details, language="text")
+    elif "result" in st.session_state:
         st.audio(st.session_state.result, format="audio/wav")
         st.download_button(
             "Baixar WAV",
@@ -127,6 +136,8 @@ if "result" in st.session_state:
             mime="audio/wav",
             icon=":material/download:",
         )
+    else:
+        st.caption("O áudio gerado aparecerá aqui.")
 
 st.divider()
 st.caption(

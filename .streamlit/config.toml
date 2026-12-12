@@ -1,5 +1,7 @@
 [server]
 maxUploadSize = 20
+# Evita que o Streamlit inspecione todos os módulos do torch a cada execução
+fileWatcherType = "none"
 
 [theme]
 primaryColor = "#2E7D5B"
