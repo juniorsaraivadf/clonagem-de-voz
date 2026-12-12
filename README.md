@@ -57,3 +57,9 @@ Para ler MP3 e M4A é preciso ter o `ffmpeg` instalado.
 ## Licença, privacidade e ética
 
 O modelo XTTS-v2 é distribuído sob a [Coqui Public Model License](https://coqui.ai/cpml), que **não permite uso comercial**. A amostra de voz e o texto são enviados aos Spaces listados acima. Use a clonagem somente com a voz de quem autorizou explicitamente; o app exige essa confirmação antes de gerar o áudio.
+
+## Autor
+
+- **Junior Saraiva**: [@juniorsaraivadf](https://github.com/juniorsaraivadf)
+
+Projeto desenvolvido na disciplina FIC - Introdução ao Aprendizado de Máquina do IFCE.
