@@ -26,5 +26,11 @@ jobs:
             echo "::error::Configure o secret HF_TOKEN e a variável HF_SPACE no repositório."
             exit 1
           fi
-          HF_USER="${HF_SPACE%%/*}"
-          git push --force "https://${HF_USER}:${HF_TOKEN}@huggingface.co/spaces/${HF_SPACE}" HEAD:main
+          # Remove espaços e quebras de linha que possam ter vindo ao colar o token
+          TOKEN="$(printf '%s' "$HF_TOKEN" | tr -d '[:space:]')"
+          SPACE="$(printf '%s' "$HF_SPACE" | tr -d '[:space:]')"
+          HF_USER="${SPACE%%/*}"
+          AUTH="$(printf '%s:%s' "$HF_USER" "$TOKEN" | base64 -w0)"
+          echo "::add-mask::$AUTH"
+          git -c http.https://huggingface.co/.extraheader="Authorization: Basic $AUTH" \
+            push --force "https://huggingface.co/spaces/${SPACE}" HEAD:main
