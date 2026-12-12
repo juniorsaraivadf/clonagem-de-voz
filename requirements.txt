@@ -8,3 +8,5 @@ streamlit>=1.40
 coqui-tts
 librosa
 soundfile
+# importado por uma dependência do coqui-tts sem estar declarado
+six
