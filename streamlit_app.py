@@ -113,6 +113,8 @@ if st.button("Gerar áudio", type="primary", icon=":material/graphic_eq:", disab
             st.error(str(err), icon=":material/error:")
         except Exception as err:  # noqa: BLE001 - mostra qualquer falha ao usuário
             st.error(f"Não foi possível gerar o áudio: {err}", icon=":material/error:")
+            with st.expander("Detalhes técnicos (traceback completo)"):
+                st.exception(err)
 
 if "result" in st.session_state:
     with st.container(border=True):
